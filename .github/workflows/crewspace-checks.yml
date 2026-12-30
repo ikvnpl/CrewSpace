@@ -34,6 +34,10 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Validate AI Company HS configuration
+        run: node scripts/validate-ai-company-hs.mjs
+      - name: Check provisioning script syntax
+        run: node --check scripts/provision-ai-company-hs.mjs
       - name: Typecheck
         run: pnpm typecheck
       - name: Build
