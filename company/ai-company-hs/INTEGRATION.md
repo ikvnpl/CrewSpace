@@ -1,33 +1,40 @@
 # AI Company HS — CrewSpace integration
 
-This repository is the user's fork of CrewSpace (MIT). The upstream application remains intact on `main`.
+This repository is the user's fork of CrewSpace. The upstream MIT license and attribution are preserved. The upstream application remains intact on `main`.
 
 ## Working branch
-All company-specific integration work is isolated on `ai-company-hs/integration`. Do not push company changes directly to `main` until reviewed.
+All company-specific integration work is isolated on `ai-company-hs/integration`.
 
 ## Product decisions
-- Human owner: final approval authority.
-- Noura: AI CEO and coordinator; she is not the human owner.
-- Team: 24 Arabic-speaking AI employees defined in `company/ai-company-hs/company-definition.json`.
-- Arabic-first UI with RTL support is a required product outcome.
-- Existing CrewSpace capabilities are the base: agent sessions, memory, tasks, org chart, approvals, audit trail, budgets and 3D office.
-- Preserve upstream MIT attribution and LICENSE.
+- The human owner retains final approval authority.
+- Noura is the AI CEO and coordinator; she is not the human owner.
+- The team contains 24 Arabic-speaking AI employees.
+- Arabic-first, right-to-left UI and mobile usability are required product outcomes.
+- CrewSpace remains the primary runtime for agent sessions, memory, tasks, org chart, approvals, audit trail, budgets and the 3D office.
 
-## Integration approach
-1. Keep the upstream CrewSpace runtime and data model as the primary foundation.
-2. Map the company definition into CrewSpace's native company and agent records; do not create a parallel duplicate agent database.
-3. Translate each employee's Arabic instructions into the native instruction-bundle mechanism and preserve reporting lines.
-4. Configure one real agent adapter/provider only after the owner supplies the required provider credentials through deployment secrets. Never commit secrets.
-5. Audit authentication, permissions, approvals, budgets and audit events before enabling autonomous routines.
-6. Add Arabic RTL localization and the requested mobile/first-person 3D controls as separate, reviewable changes.
+## Company configuration
+- `company-definition.json` is the canonical company roster.
+- Every employee has a stable ID, Arabic name/title, department, specialty, manager ID, a native CrewSpace role mapping, icon, capabilities and an explicit pending adapter state.
+- Every employee has an Arabic `AGENTS.md` instruction bundle under `instructions/<employee-id>/AGENTS.md`.
+- CrewSpace native roles are limited to: `ceo`, `cto`, `cmo`, `cfo`, `engineer`, `designer`, `pm`, `qa`, `devops`, `researcher`, and `general`. The custom titles and specialties remain in the company definition; the `crewspaceRole` field maps each person to a supported native role.
+- Manager IDs in the company definition are stable company IDs, not database UUIDs. A provisioning step must create managers first and resolve these IDs to the UUIDs returned by CrewSpace before creating reports.
+
+## Runtime integration sequence
+1. Create the company record through CrewSpace's authenticated company workflow.
+2. Create agents in manager-first order using the native agent API/schema. Do not write directly to PostgreSQL tables.
+3. For each agent, select a real supported adapter and configure it with deployment secrets. Until then, adapters intentionally remain unconfigured; do not start heartbeat execution.
+4. Upload each Arabic instruction bundle to that agent's managed instructions endpoint. The repository bundles are source templates, not automatically active runtime files.
+5. Verify owner membership, CEO delegation permissions, least-privilege grants, approvals, budgets and audit events.
+6. Add Arabic RTL localization and the requested mobile/first-person 3D controls as separate changes.
 7. Run install, typecheck, build and focused runtime tests in a Node 20+ / pnpm 9.15.4 environment before claiming readiness.
 
 ## Infrastructure note
-CrewSpace currently uses its own Node server and embedded PostgreSQL workflow. Cloudflare D1/R2 are not drop-in replacements. Any Cloudflare deployment requires a deliberate storage/runtime adapter or a separate architecture decision; do not silently replace the working database layer.
+CrewSpace currently uses its Node server and embedded PostgreSQL workflow. Cloudflare D1/R2 are not drop-in replacements. Any Cloudflare deployment requires a deliberate storage/runtime adapter or a separate architecture decision; do not silently replace the working database layer.
 
 ## Current status
-- Fork confirmed and MIT license confirmed.
+- Fork confirmed; upstream MIT license retained.
 - Integration branch created.
-- Company definition added as a source-of-truth configuration.
-- No AI provider credentials configured.
+- Company definition contains 24 unique employees and supported native role mappings.
+- 24 Arabic instruction source bundles are present.
+- Real AI adapters, provider credentials and runtime database records are not configured.
 - No build or runtime test has yet been run in this environment.
